@@ -1002,6 +1002,7 @@
 		<div id="tab-buttons">
 			<button class="tab-btn active" data-tab="games">Games</button>
 			<button class="tab-btn" data-tab="browser">Browser</button>
+			<button class="tab-btn" data-tab="ai">AI</button>
 		</div>
 		<div id="search-wrap">
 			<svg id="search-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1256,13 +1257,17 @@
 		// ═══ CONSTANTS ═══
 		const SK = 'site.';
 		// ═══ WHAT'S NEW POPUP ═══
-		const WHATSNEW_VERSION = 'v26-Game-Revamp';
-		const WHATSNEW_ITEMS = [ 
+		const WHATSNEW_VERSION = 'v27-AI-Tab';
+		const WHATSNEW_ITEMS = [
+			"New: AI tab in the top bar — click it to open the AI in a new tab.",
 			"Progress Reset But there are over 300 Games!!!",
 			"New: Random button next to the search bar — press R to roll.",
 		];
 		const WHATSNEW_DISCLAIMER = "All of these games are not mine. I do not claim to own them. Credit goes to their respective owners.Thanks CoolDude2349";
 		const DEFAULT_BG = 'rain';
+
+		// AI tab: this page is embedded in the iframe of the new tab
+		const AI_URL = 'https://qorzl.github.io/Broswer-AI-/docs/';
 
 		// Loading screen settings
 		const LOAD_MS = 8000; // how long the loading screen runs, in milliseconds
@@ -2083,6 +2088,16 @@
 				.split('__CONFIG__').join(cfg);
 		}
 
+		// ═══ AI TAB ═══
+		// Opens the AI page in a new tab, same loading screen + iframe setup as the games.
+		function openAI() {
+			const title = S.tabTitle.trim() || 'AI';
+			const page = buildGamePage(AI_URL, title, 'AI');
+			const blobUrl = URL.createObjectURL(new Blob([page], { type: 'text/html' }));
+			const w = window.open(blobUrl, '_blank');
+			if (!w) alert('Your browser blocked the new tab. Allow pop-ups for this site and try again.');
+		}
+
 		// ═══ BROWSER FUNCTIONS ═══
 		function switchTab(tab) {
 			document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -2133,9 +2148,10 @@
 			renderWhatsNew();
 
 			// ═══ EVENT LISTENERS ═══
-			// Tabs
+			// Tabs (the AI tab opens a new browser tab instead of switching panels)
 			document.querySelectorAll('.tab-btn').forEach(btn =>
-				btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+				btn.addEventListener('click', () =>
+					btn.dataset.tab === 'ai' ? openAI() : switchTab(btn.dataset.tab)));
 
 			// Random game
 			document.getElementById('random-btn').addEventListener('click', pickRandomGame);
