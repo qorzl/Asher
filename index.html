@@ -1208,6 +1208,10 @@
 							<label><span>Random Button Skips Preview</span><button class="settings-toggle" id="randominstant-toggle"></button></label>
 							<div class="settings-description">Launch the random pick straight away instead of showing its details first</div>
 						</div>
+						<div class="settings-option">
+							<label><span>Skip Loading Screen</span><button class="settings-toggle" id="skiploading-toggle"></button></label>
+							<div class="settings-description">Go straight to the game or AI without the loading screen</div>
+						</div>
 					</div>
 					<div class="settings-group">
 						<span class="settings-group-title">Favorites</span>
@@ -1656,7 +1660,8 @@
 			blur:         ls('blur')         !== 'false',
 			autoload:     ls('autoload')     !== 'false',
 			randomInstant: ls('randomInstant') === 'true',
-			bgEffect:     ls('bgEffect')     || DEFAULT_BG,
+			skipLoading:  ls('skipLoading')  === 'true',
+			bgEffect:    ls('bgEffect')     || DEFAULT_BG,
 			smoothScroll: ls('smoothScroll') !== 'false',
 			gridSize:     ls('gridSize')     || 'xlarge',
 			bgBrightness: parseInt(ls('bgBrightness') || '21'),
@@ -2081,8 +2086,11 @@
 
 		function buildGamePage(url, title, name) {
 			const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-			const cfg = JSON.stringify({ url: url, title: title, ms: LOAD_MS, tips: LOAD_TIPS }).replace(/</g, '\\u003c');
-			return LOADER_TEMPLATE
+			const cfg = JSON.stringify({ url: url, title: title, ms: LOAD_MS, tips: LOAD_TIPS, skip: S.skipLoading }).replace(/</g, '\\u003c');
+			// When "Skip Loading Screen" is on, hide the loader and stop right after the iframe starts loading
+			const tpl = LOADER_TEMPLATE.split('frame.src = CFG.url;')
+				.join("frame.src = CFG.url;\n\tif (CFG.skip) { clearInterval(tipTimer); loader.style.display = 'none'; return; }");
+			return tpl
 				.split('__TITLE_TEXT__').join(esc(title))
 				.split('__NAME_TEXT__').join(esc(name))
 				.split('__CONFIG__').join(cfg);
@@ -2091,7 +2099,7 @@
 		// ═══ AI TAB ═══
 		// Opens the AI page in a new tab, same loading screen + iframe setup as the games.
 		function openAI() {
-			const title = S.tabTitle.trim() || 'AI';
+			const title = S.tabTitle.trim() || 'Canvas';
 			const page = buildGamePage(AI_URL, title, 'AI');
 			const blobUrl = URL.createObjectURL(new Blob([page], { type: 'text/html' }));
 			const w = window.open(blobUrl, '_blank');
@@ -2138,6 +2146,7 @@
 			syncToggle('blur-toggle', S.blur);
 			syncToggle('autoload-toggle', S.autoload);
 			syncToggle('randominstant-toggle', S.randomInstant);
+			syncToggle('skiploading-toggle', S.skipLoading);
 			syncToggle('smooth-scroll', S.smoothScroll);
 
 			applyBgEffect(S.bgEffect);
@@ -2244,6 +2253,11 @@
 			document.getElementById('randominstant-toggle').addEventListener('click', function() {
 				S.randomInstant = this.classList.toggle('active');
 				lss('randomInstant', S.randomInstant);
+			});
+
+			document.getElementById('skiploading-toggle').addEventListener('click', function() {
+				S.skipLoading = this.classList.toggle('active');
+				lss('skipLoading', S.skipLoading);
 			});
 
 			// Tab Title
