@@ -1,299 +1,48 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Browser LLM Chat Demo</title>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iframe Bypass</title>
     <style>
-      body {
-        font-family: Inter, system-ui, -apple-system, sans-serif;
-        background-color: #f9fafb;
-        color: #111827;
-        line-height: 1.6;
-        max-width: 800px;
-        margin: 0 auto;
-        padding: 2rem;
-      }
-
-      .app-container {
-        background-color: white;
-        border-radius: 16px;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-        padding: 2rem;
-        overflow: hidden;
-        margin-top: 5rem;
-      }
-
-      h1 {
-        font-size: 1.5rem;
-        font-weight: 600;
-        margin: 0 0 1.5rem;
-        color: #111827;
-      }
-
-      #output {
-        background: #f3f4f6;
-        padding: 1.25rem;
-        min-height: 220px;
-        border-radius: 12px;
-        white-space: pre-wrap;
-        overflow-y: auto;
-        max-height: 420px;
-        font-size: 0.95rem;
-      }
-
-      input,
-      button,
-      select {
-        font-family: inherit;
-        font-size: 0.95rem;
-        padding: 0.8rem 1rem;
-        width: 100%;
-        border-radius: 10px;
-        border: 1px solid #e5e7eb;
-        background-color: white;
-      }
-
-      button {
-        background-color: #fd366e;
-        color: white;
-        border: none;
-        font-weight: 500;
-        cursor: pointer;
-        transition: background-color 0.15s;
-      }
-
-      button:hover:not(:disabled) {
-        background-color: #e62e60;
-      }
-
-      button:disabled {
-        background-color: #ffa5c0;
-        cursor: not-allowed;
-      }
-
-      .error {
-        color: #dc2626;
-        background-color: #fee2e2;
-        padding: 0.8rem;
-        border-radius: 10px;
-        margin-top: 0.75rem;
-        font-size: 0.9rem;
-      }
-
-      .controls {
-        display: grid;
-        grid-template-columns: 2fr 1fr;
-        gap: 0.75rem;
-        margin-bottom: 1.5rem;
-      }
-
-      .chat-container {
-        margin-top: 1.5rem;
-        display: flex;
-        flex-direction: column;
-        gap: 1.5rem;
-      }
-
-      .progress-container {
-        margin-top: 1rem;
-      }
-
-      .progress-bar {
-        width: 100%;
-        height: 8px;
-        background-color: #e5e7eb;
-        border-radius: 999px;
-        overflow: hidden;
-      }
-
-      .progress-fill {
-        height: 100%;
-        background-color: #fd366e;
-        width: 0%;
-        transition: width 0.3s ease;
-      }
-
-      .progress-text {
-        font-size: 0.8rem;
-        text-align: center;
-        margin-top: 0.5rem;
-        color: #6b7280;
-      }
-
-      .form-group {
-        display: flex;
-        flex-direction: column;
-        gap: 0.75rem;
-      }
-
-      input {
-        box-sizing: border-box;
-        margin: 0rem;
-      }
-
-      input:focus,
-      select:focus {
-        outline: none;
-        border-color: rgba(253, 54, 110, 0.5);
-        box-shadow: 0 0 0 1px rgba(253, 54, 110, 0.1);
-      }
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            overflow: hidden;
+        }
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
     </style>
-  </head>
-  <body>
-    <div class="app-container">
-      <h1>Chat with LLM (In your browser)</h1>
+</head>
+<body>
+    <!-- Replace 'https://example.com' with the URL you want to embed -->
+    <iframe id="targetFrame" src="https://www.bing.com/ck/a?!&&p=cc291624a8724434ba1aa0d87540f9402072ded2f346ce7c022ef4e4400385afJmltdHM9MTc5NzM3OTIwMA&ptn=3&ver=2&hsh=4&fclid=3bcce1b6-0e27-6f1f-10d5-f6740fe06e58&u=a1aHR0cHM6Ly93d3cuY3JhenlnYW1lcy5jb20v"></iframe>
 
-      <div class="controls">
-        <select id="model-select">
-          <option value="SmolLM2-360M-Instruct-q4f32_1-MLC">
-            SmolLM2 360M (Very Small)
-          </option>
-          <option value="Llama-3.1-8B-Instruct-q4f32_1-MLC">
-            Llama 3.1 8B (Medium)
-          </option>
-          <option value="Phi-3.5-mini-instruct-q4f32_1-MLC">
-            Phi 3.5 Mini (Large)
-          </option>
-        </select>
-        <button id="load-model">Load Model</button>
-      </div>
+    <script>
+        // Simple script to handle potential frame-busting scripts
+        // Note: This works best if the target site doesn't have strict CSP (Content Security Policy)
+        // that prevents cross-origin framing.
+        
+        window.onload = function() {
+            const iframe = document.getElementById('targetFrame');
+            
+            // If the iframe fails to load due to X-Frame-Options or CSP,
+            // you might try opening it in a new tab as a fallback.
+            iframe.onerror = function() {
+                console.warn("Iframe blocked. Opening in new tab.");
+                window.open(iframe.src, '_blank');
+            };
 
-      <div class="chat-container">
-        <div id="output">Select a model and click "Load Model" to begin</div>
-
-        <div
-          id="progress-container"
-          class="progress-container"
-          style="display: none"
-        >
-          <div class="progress-bar">
-            <div id="progress-fill" class="progress-fill"></div>
-          </div>
-          <div id="progress-text" class="progress-text">0%</div>
-        </div>
-
-        <form id="chat-form" class="form-group">
-          <input id="prompt" placeholder="Type your question..." disabled />
-          <button type="submit" disabled>Send</button>
-        </form>
-      </div>
-    </div>
-
-    <script type="module">
-      import { CreateMLCEngine } from 'https://esm.run/@mlc-ai/web-llm@0.2.79'
-
-      const output = document.getElementById('output')
-      const form = document.getElementById('chat-form')
-      const promptInput = document.getElementById('prompt')
-      const submitButton = document.querySelector('button[type="submit"]')
-      const modelSelect = document.getElementById('model-select')
-      const loadModelButton = document.getElementById('load-model')
-      const progressContainer = document.getElementById('progress-container')
-      const progressFill = document.getElementById('progress-fill')
-      const progressText = document.getElementById('progress-text')
-
-      let engine = null
-
-      const updateProgress = (percent) => {
-        progressContainer.style.display = 'block'
-        progressFill.style.width = `${percent}%`
-        progressText.textContent = `${percent}%`
-      }
-
-      const loadModel = async (modelId) => {
-        try {
-          output.textContent = 'Initializing...'
-          promptInput.disabled = true
-          submitButton.disabled = true
-          loadModelButton.disabled = true
-          progressContainer.style.display = 'none'
-
-          if (!navigator.gpu) {
-            throw new Error(
-              'WebGPU not supported in this browser. Please use Chrome 113+, Edge 113+, or Firefox 118+.',
-            )
-          }
-
-          output.textContent =
-            'Starting model download. This may take a while...'
-
-          engine = await CreateMLCEngine(modelId, {
-            initProgressCallback: (progress) => {
-              let percent = 0
-
-              if (
-                progress &&
-                typeof progress === 'object' &&
-                'progress' in progress
-              ) {
-                percent = Math.floor(progress.progress * 100)
-              } else if (typeof progress === 'number') {
-                percent = Math.floor(progress * 100)
-              }
-
-              updateProgress(percent)
-              output.textContent = `Loading model... ${percent}%`
-            },
-            useIndexedDBCache: true,
-          })
-
-          output.textContent = 'Model ready! Ask me something!'
-          promptInput.disabled = false
-          submitButton.disabled = false
-          loadModelButton.disabled = false
-
-          return engine
-        } catch (error) {
-          loadModelButton.disabled = false
-          output.innerHTML += `<div class="error">Failed to load model: ${error.message}</div>`
-          throw error
-        }
-      }
-
-      form.addEventListener('submit', async (e) => {
-        e.preventDefault()
-
-        if (!engine) {
-          output.innerHTML += `<div class="error">No model loaded. Please load a model first.</div>`
-          return
-        }
-
-        const prompt = promptInput.value.trim()
-        if (!prompt) return
-
-        output.textContent = `You: ${prompt}\n\nAssistant: `
-        promptInput.value = ''
-        promptInput.disabled = true
-        submitButton.disabled = true
-
-        try {
-          const stream = await engine.chat.completions.create({
-            messages: [{ role: 'user', content: prompt }],
-            stream: true,
-          })
-
-          for await (const chunk of stream) {
-            const token = chunk.choices[0].delta.content || ''
-            output.textContent += token
-            output.scrollTop = output.scrollHeight
-          }
-
-          promptInput.disabled = false
-          submitButton.disabled = false
-          promptInput.focus()
-        } catch (error) {
-          output.innerHTML += `<div class="error">Error during chat: ${error.message}</div>`
-          promptInput.disabled = false
-          submitButton.disabled = false
-        }
-      })
-
-      loadModelButton.addEventListener('click', async () => {
-        try {
-          await loadModel(modelSelect.value)
-        } catch (error) {}
-      })
+            // Optional: Try to break out of frames if this page itself is framed
+            if (self !== top) {
+                top.location = self.location;
+            }
+        };
     </script>
-  </body>
+</body>
 </html>
